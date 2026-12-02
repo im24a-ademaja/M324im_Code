@@ -1,20 +1,19 @@
-# Base image is node-version 18.17.1
-#??
-# update OS, install bash and clean all installation files
-#??
-    #??
-    #??
-# create directory server and ...
-#??
-# set it as working directory
-#??
-# copy all local files in the backend into
-# working directory
-#??
-# install all nodejs dependencies
-#??
-# expose port 3000 of the app
-#??
-# run server
-#??
+FROM node:18.17.1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends bash \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY backend/package*.json ./
+RUN npm install --omit=dev --no-audit --no-fund
+
+COPY backend/ ./
+
+RUN npm install
+
+EXPOSE 3000
+
+CMD ["node", "index.js"]
 

@@ -1,40 +1,24 @@
-//require trafficligt.js
-//??
+const trafficLight = require('./trafficlight');
 
-//Export API
-//??
-    //welcome message
-    /**
-     *  /api/welcome: welcome message
-     */
-//??
-//??
-//??
-//??
-//??
-//??
+module.exports = app => {
+    app.get('/api/welcome', (req, res) => {
+        res.status(200).json({
+            message: 'Welcome to Traffic-Light!',
+            status: 'success'
+        });
+    });
 
-    /**
-     * /api/trafficlight
-     */
-//??
-//??
-//??
-//??
-//??
-//??
-    /**
-     * /api/trafficlight/:color
-     * color is a parameter i.e. /api/trafficlight/red
-     */
-//??
-//??
-//??
-//??
-//??
-//??
-//??
-//??
-//??
-//??
-//??
+    app.get('/api/trafficlight', (req, res) => {
+        res.status(200).json({
+            message: trafficLight.trafficLight(),
+            status: 'success'
+        });
+    });
+
+    app.get('/api/trafficlight/:color', (req, res) => {
+        res.status(200).json({
+            message: trafficLight.trafficLight(req.params.color),
+            status: 'success'
+        });
+    });
+};

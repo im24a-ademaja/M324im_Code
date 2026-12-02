@@ -1,4 +1,6 @@
 #!/usr/bin/bash
+set -euo pipefail
+
 # Attention:
 # Change CRLF (Windows) to LF (Unix on AWS) in your Editor
 #
@@ -16,7 +18,10 @@ if command -v node &> /dev/null; then
     echo "Node version ${VER} is installed!"
 else
     echo "Node installation not found. Installing now ..."
-    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
-    sudo apt-get install -y nodejs
+    setup_script=$(mktemp)
+    trap 'rm -f "$setup_script"' EXIT
+    curl -fsSL https://deb.nodesource.com/setup_20.x -o "$setup_script"
+    sudo -n bash "$setup_script"
+    sudo -n apt-get install -y nodejs
 fi
 
