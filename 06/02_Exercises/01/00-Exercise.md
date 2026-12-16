@@ -12,7 +12,7 @@
 1. Set your GitHub repository to private. 
 2. Initialize in Jenkins a Pipeline with SCM  ssh initialisieren
 3. Create ssh public and private keys with ```ssh-keygen -t ed25519 -C "your-email"```
-4. Copy in Jenkins -> Credentials -> your private key 
+4. Copy in Jenkins -> Credentials -> your private key and set its ID to ```github-ssh-key```
 5. Add in GitHub -> Settings -> SSH and GPG Keys -> your public key 
 6. Pre-populate GitHub host key with steps below
 7. Check with pipeline Jenkinsfile6 your configuration
