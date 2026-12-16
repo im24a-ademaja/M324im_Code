@@ -1,11 +1,8 @@
 pipeline {
   environment {
-      //your-registry/traffic-api
-//??
-//??
-      //variable with name of container
-      //i.e. used in stage 'Run container for testing'
-//??
+      IMAGE = "traffic-api"
+      BUILD_TAG = "v1.0.${BUILD_NUMBER}"
+      CONTAINER = "traffic-api-test"
   }
   agent any
   tools {nodejs "node"}
@@ -13,15 +10,20 @@ pipeline {
       stage('Cloning Repo') {
               steps {
                 script {
-//??
-//??
+                  git branch: 'main',
+                      url: 'https://github.com/im24a-ademaja/M324im_Code.git'
              }
            }
       }
       stage('Building image') {
         steps{
           script {
-//??
+            sh """
+              set -e
+              docker build --tag "${IMAGE}:${BUILD_TAG}" \
+                           --file 03/02_Exercises/03/Dockerfile \
+                           03/02_Exercises/03
+            """
           }
         }
       }
@@ -30,30 +32,21 @@ pipeline {
         steps {
             script {
                 sh """
-                    # set -e to disable break-on-error which means:
-                    # script continues even if a command fails.
-#??
-                    # check if jest-cli is installed
-#??
-                    # if not then ...
-#??
-#??
-                        # write a message and install package
-#??
-#??
-                        # if an error occurred during installation then...
-#??
-#??
-                            # write a message and exit with error-code > 0
-#??
-#??
-#??
-#??
-                        # write a message that package is already installed
-#??
-#??
-                    # enable break-on-error
-#??
+                    set +e
+                    PACKAGE=\$(npm ls -g -p | grep jest-cli)
+                    if [ -z "\$PACKAGE" ]
+                    then
+                        echo "Installing jest-cli ..."
+                        npm install jest-cli -g
+                        if [ \$? -ne 0 ]
+                        then
+                            echo "Failed to install jest-cli!"
+                            exit 1
+                        fi
+                    else
+                        echo "jest-cli is already installed!"
+                    fi
+                    set -e
                 """
             }
         }
@@ -61,30 +54,62 @@ pipeline {
 
       stage('Install dependencies') {
         steps {
-//??
+          sh """
+            set -e
+            cd 03/02_Exercises/03
+            npm install --no-audit --no-fund
+          """
         }
       }
 
       stage('Run container for testing') {
         steps {
-//??
+          sh """
+            set -e
+            docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true
+            docker run --detach --name "${CONTAINER}" \
+                       --publish 3000:3000 \
+                       "${IMAGE}:${BUILD_TAG}"
+            for i in $(seq 1 30)
+            do
+              if curl --fail --silent http://127.0.0.1:3000/api/welcome >/dev/null
+              then
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "Traffic-Light container did not become ready!"
+            exit 1
+          """
         }
       }
       stage('Test') {
         steps {
-//??
+          sh """
+            set -e
+            cd 03/02_Exercises/03
+            API_URL=http://127.0.0.1:3000 npm test -- --runInBand
+          """
         }
       }
 
       stage('Remove traffic container') {
         steps{
-//??
+          sh """
+            set +e
+            docker rm -f "${CONTAINER}"
+            set -e
+          """
         }
       }
 
       stage('Remove Unused docker image') {
         steps{
-//??
+          sh """
+            set +e
+            docker rmi "${IMAGE}:${BUILD_TAG}" || true
+            set -e
+          """
         }
       }
     }

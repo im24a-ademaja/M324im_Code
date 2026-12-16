@@ -1,10 +1,10 @@
 #!/bin/bash
 #
 LIB='../../../bin/prep-lib.sh'
-if [ ! -f $LIB ]; then      #??
-  echo $LIB does not exist! #??
-  exit 2                    #??
-fi                          #??
+if [ ! -f $LIB ]; then
+  echo "$LIB does not exist!"
+  exit 2
+fi
 source $LIB
 
 
