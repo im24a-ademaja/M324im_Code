@@ -1,9 +1,8 @@
 pipeline {
     environment {
-      //get user with jenkins credential function
-//??
-      //get password with jenkins credential function
-//??
+      // Configure these IDs under Jenkins: Manage Jenkins -> Credentials -> (global)
+      USER = credentials('DOCKERHUB_USERNAME')
+      PASSWORD = credentials('DOCKERHUB_TOKEN')
       IMAGE = "traffic-api"
       BUILD_TAG = "v1.0.${BUILD_NUMBER}"
     }
@@ -14,8 +13,8 @@ pipeline {
       stage('Cloning Repo') {
               steps {
                 script {
-//??
-//??
+                git branch: 'main',
+                    url: 'https://github.com/im24a-ademaja/M324im_Code.git'
              }
            }
       }
@@ -26,7 +25,10 @@ pipeline {
           sh """
                 set -e
                 echo "Building Docker image..."
-#??
+                docker build --tag "${USER}/${IMAGE}:${BUILD_TAG}" \
+                             --tag "${USER}/${IMAGE}:latest" \
+                             --file 03/02_Exercises/03/Dockerfile \
+                             03/02_Exercises/03
             """
           }
         }
@@ -37,13 +39,13 @@ pipeline {
             script {
                 sh """
                     echo "Logging in hub.docker.com registry"
-#??
-#??
+                    echo "${PASSWORD}" | docker login --username "${USER}" --password-stdin
 
                     echo "Tagging latest..."
-#??
+                    docker tag "${USER}/${IMAGE}:${BUILD_TAG}" "${USER}/${IMAGE}:latest"
                     echo "Pushing images..."
-#??
+                    docker push "${USER}/${IMAGE}:${BUILD_TAG}"
+                    docker push "${USER}/${IMAGE}:latest"
                 """
             }
         }
@@ -54,8 +56,7 @@ pipeline {
           sh """
             set -e
             echo "Removing all images"
-#??
-#??
+            docker rmi "${USER}/${IMAGE}:${BUILD_TAG}" "${USER}/${IMAGE}:latest" || true
             set +e
           """
         }

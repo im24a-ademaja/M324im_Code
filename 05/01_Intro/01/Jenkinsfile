@@ -8,37 +8,34 @@ pipeline {
     stage('Cloning Repo') {
             steps {
               script {
-                  //your repo branch
-                  git branch: 'main',  //??
-                  //your public repo
-                  url: '<your public repository>'  //??
+                  git branch: 'main',
+                  url: 'https://github.com/im24a-ademaja/M324im_Code.git'
            }
          }
     }
 
     //...
 
-    stage('Install <package>') {
+    stage('Install jest-cli') {
         steps {
             script {
                 sh """
-                    # set -e: Allows the script to continue even if a command fails.
-                    set -e
-                    # check if the package is installed
-                    PACKAGE=\$(npm ls -g -p | grep <package>)
+                    # Continue even if a command fails.
+                    set +e
+                    PACKAGE=\$(npm ls -g -p | grep jest-cli)
                     if [ -z "\$PACKAGE" ]
                     then
-                        echo "Installing <package> ..."
-                        npm install <package> -g
+                        echo "Installing jest-cli ..."
+                        npm install jest-cli -g
                         if [ \$? -ne 0 ]
                         then
-                            echo "Failed to install <package>!"
+                            echo "Failed to install jest-cli!"
                             exit 1
                         fi
                     else
-                        echo "<package> is already installed!"
+                        echo "jest-cli is already installed!"
                     fi
-                    set +e
+                    set -e
                 """
             }
         }
