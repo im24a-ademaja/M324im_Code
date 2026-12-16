@@ -9,9 +9,9 @@ pipeline {
                     branches: [[name: '*/main']],
                     userRemoteConfigs: [[
                         //url to your private repo
-//??
+                        url: 'git@github.com:im24a-ademaja/M324im_Code.git',
                         //ID to your private ssh-key
-//??
+                        credentialsId: 'jenkins_ssh'
                     ]]
                 ])
             }
@@ -21,13 +21,13 @@ pipeline {
             steps {
                 sh '''
                     echo "Show current branch:"
-#??
+                    git branch --show-current
 
                     echo "show latest commit:"
-#??
+                    git log -1 --oneline
 
                     echo "show repository files:"
-#??
+                    ls -la
                 '''
             }
         }
