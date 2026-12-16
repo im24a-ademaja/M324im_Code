@@ -1,0 +1,44 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout from SCM') {
+            steps {
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: '*/main']],
+                    userRemoteConfigs: [[
+                        //url to your private repo
+//??
+                        //ID to your private ssh-key
+//??
+                    ]]
+                ])
+            }
+        }
+
+        stage('Verify Repository Content') {
+            steps {
+                sh '''
+                    echo "Show current branch:"
+#??
+
+                    echo "show latest commit:"
+#??
+
+                    echo "show repository files:"
+#??
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Repository fetched successfully 🎉'
+        }
+        failure {
+            echo 'Checkout failed ❌'
+        }
+    }
+}
